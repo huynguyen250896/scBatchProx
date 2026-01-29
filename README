@@ -1,0 +1,9 @@
+scBatchProx/
+├── demo/
+├── data/
+├── adapter.py          # FiLM adapter definition
+├── loss.py             # local loss + FedProx
+├── federated.py        # federated round + training loop
+├── data_split.py       # client construction from embeddings
+├── main.py             # user-facing API
+└── utils.py            # seeds, helpers
