@@ -34,9 +34,10 @@ def build_client_loaders(
 
         generator = torch.Generator().manual_seed(seed)
         train_ds, _ = random_split(dataset, [n_train, n_val], generator=generator)
-
+        
+        loader_gen = torch.Generator().manual_seed(seed)
         loaders.append(
-            DataLoader(train_ds, batch_size=batch_size, shuffle=True)
+            DataLoader(train_ds, batch_size=batch_size, shuffle=True, generator=loader_gen,)
         )
 
     return loaders

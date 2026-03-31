@@ -1,18 +1,20 @@
 import torch
 import pandas as pd
 import numpy as np
-from .data_split import build_client_loaders
-from .federated import federated_train
+
+from data_split import build_client_loaders
+from federated import federated_train
 
 def federated_film_adapter(
     Z: np.ndarray,
     batch,
-    n_rounds: int = 7,
+    n_rounds: int = 10,
     local_epochs: int = 2,
     lr: float = 1e-3,
     mu_fedprox: float = 1e-3,
-    lambda_batch_emb: float = 1e-3,
+    lambda_batch_emb: float = 1e-2,
     device: str = "cpu",
+    seed: int = 0,
 ):
     """
     Apply federated FiLM-style adaptation to any embedding.
@@ -41,6 +43,7 @@ def federated_film_adapter(
         Z,
         batch_idx,
         np.arange(n_batches),
+        seed=seed,
     )
 
     model = federated_train(

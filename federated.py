@@ -1,8 +1,8 @@
 import copy
 import torch
 from tqdm import tqdm
-from .adapter import LatentAdapter
-from .loss import local_loss
+from adapter import LatentAdapter
+from loss import local_loss
 
 def federated_round(
     global_model,
