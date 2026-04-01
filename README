@@ -1,9 +1,11 @@
 scBatchProx/
-├── demo/
-├── data/
+├── demo/               # notebooks to reproduce all results
+├── results/            # results obtained from running codes in ``demo``
+├── data/               # data used in the work
 ├── adapter.py          # FiLM adapter definition
 ├── loss.py             # local loss + FedProx
 ├── federated.py        # federated round + training loop
 ├── data_split.py       # client construction from embeddings
+├── config.py           # some default parameters proposed by us for scBatchProx
 ├── main.py             # user-facing API
 └── utils.py            # seeds, helpers
