@@ -1,0 +1,2 @@
+seed,n_rounds,mu,lambda_batch_emb,adapter_type,local_epochs,time,bio_conservation,batch_correction,objective,bio_drop,final_obj
+2,8,1e-06,0.1,film,2,2.0382442474365234,0.628653959086123,0.3415678802327857,0.5138195275447881,-0.0020747059798503775,0.5138195275447881

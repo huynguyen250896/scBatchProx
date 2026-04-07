@@ -21,9 +21,12 @@ def local_loss(
     loss = loss + mu_fedprox * prox
 
     # L2 regularization on adapter
-    loss = loss + lambda_batch_emb * (
-        model.batch_gamma.weight.pow(2).mean()
-        + model.batch_beta.weight.pow(2).mean()
-    )
+    reg = 0.0
+    if getattr(model, "batch_gamma", None) is not None:
+        reg = reg + model.batch_gamma.weight.pow(2).mean()
+        # reg = reg + (model.batch_gamma.weight - 1).pow(2).mean()
+    if getattr(model, "batch_beta", None) is not None:
+        reg = reg + model.batch_beta.weight.pow(2).mean()
+    loss = loss + lambda_batch_emb * reg
 
     return loss

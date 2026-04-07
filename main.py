@@ -15,6 +15,8 @@ def federated_film_adapter(
     lambda_batch_emb: float = 1e-2,
     device: str = "cpu",
     seed: int = 0,
+    adapter_type: str = "film",
+    batch_size = 256,
 ):
     """
     Apply federated FiLM-style adaptation to any embedding.
@@ -44,6 +46,7 @@ def federated_film_adapter(
         batch_idx,
         np.arange(n_batches),
         seed=seed,
+        batch_size=batch_size,
     )
 
     model = federated_train(
@@ -57,6 +60,7 @@ def federated_film_adapter(
         lambda_batch_emb=lambda_batch_emb,
         device=device,
         client_loaders=client_loaders,
+        adapter_type=adapter_type,
     )
 
     model.eval()

@@ -1,18 +1,20 @@
 import numpy as np
 import torch
-from torch.utils.data import TensorDataset, DataLoader, random_split
+from torch.utils.data import TensorDataset, DataLoader
+
 
 def build_client_loaders(
     Z: np.ndarray,
     batch_idx: np.ndarray,
     batch_categories,
-    train_frac: float = 0.9,
     batch_size: int = 256,
     seed: int = 0,
 ):
     """
-    Build one DataLoader per client (batch).
-    Split once and reuse across rounds.
+    Build one training DataLoader per client (batch).
+
+    Each client uses its full local dataset, and the same client loaders
+    are reused across federated rounds.
     """
     torch.manual_seed(seed)
     np.random.seed(seed)
@@ -29,15 +31,13 @@ def build_client_loaders(
             torch.from_numpy(bb),
         )
 
-        n_train = int(train_frac * len(dataset))
-        n_val = len(dataset) - n_train
-
-        generator = torch.Generator().manual_seed(seed)
-        train_ds, _ = random_split(dataset, [n_train, n_val], generator=generator)
-        
         loader_gen = torch.Generator().manual_seed(seed)
-        loaders.append(
-            DataLoader(train_ds, batch_size=batch_size, shuffle=True, generator=loader_gen,)
+        loader = DataLoader(
+            dataset,
+            batch_size=batch_size,
+            shuffle=True,
+            generator=loader_gen,
         )
+        loaders.append(loader)
 
     return loaders

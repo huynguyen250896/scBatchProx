@@ -68,8 +68,9 @@ def federated_train(
     lambda_batch_emb=1e-3,
     device="cpu",
     client_loaders=None,
+    adapter_type="film",
 ):
-    model = LatentAdapter(Z.shape[1], n_batches).to(device)
+    model = LatentAdapter(Z.shape[1], n_batches, adapter_type=adapter_type).to(device)
 
     for _ in tqdm(range(n_rounds), desc="Federated rounds"):
         model = federated_round(

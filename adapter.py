@@ -2,16 +2,41 @@ import torch
 import torch.nn as nn
 
 class LatentAdapter(nn.Module):
-    def __init__(self, latent_dim, n_batches):
+    def __init__(self, latent_dim, n_batches, adapter_type="film"):
         super().__init__()
-        self.batch_gamma = nn.Embedding(n_batches, latent_dim)
-        self.batch_beta = nn.Embedding(n_batches, latent_dim)
+        self.adapter_type = adapter_type
+        self.latent_dim = latent_dim
+        self.n_batches = n_batches
 
-        nn.init.ones_(self.batch_gamma.weight)
-        nn.init.zeros_(self.batch_beta.weight)
+        if adapter_type in ["scale", "film"]:
+            self.batch_gamma = nn.Embedding(n_batches, latent_dim)
+            nn.init.ones_(self.batch_gamma.weight)
+            # nn.init.normal_(self.batch_gamma.weight, mean=1.0, std=0.01)
+        else:
+            self.batch_gamma = None
+
+        if adapter_type in ["shift", "film"]:
+            self.batch_beta = nn.Embedding(n_batches, latent_dim)
+            nn.init.zeros_(self.batch_beta.weight)
+            # nn.init.normal_(self.batch_beta.weight, mean=0.0, std=0.01)
+        else:
+            self.batch_beta = None
 
     def forward(self, z, batch_idx):
-        return self.batch_gamma(batch_idx) * z + self.batch_beta(batch_idx)
+        if self.adapter_type == "shift":
+            beta = self.batch_beta(batch_idx)
+            return z + beta
+
+        if self.adapter_type == "scale":
+            gamma = self.batch_gamma(batch_idx)
+            return gamma * z
+
+        if self.adapter_type == "film":
+            gamma = self.batch_gamma(batch_idx)
+            beta = self.batch_beta(batch_idx)
+            return gamma * z + beta
+
+        raise ValueError(f"Unknown adapter_type: {self.adapter_type}")
 
     @torch.no_grad()
     def get_latent_representation(self, Z, batch_idx, device=None):
